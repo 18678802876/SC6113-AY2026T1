@@ -16,7 +16,10 @@
         </form> 
         <form action="/log" method="post">
             <input type = "submit" value="User Log">
-        </form> 
+        </form>
+        <form action="/deleteLog" method="post" onsubmit="return confirm('确定要清空所有用户日志吗？');">
+            <input type = "submit" value="Delete Log">
+        </form>
         <form action="/" method="post">
             <input type = "submit" value="Exit">
         </form> 

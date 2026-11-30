@@ -45,5 +45,15 @@ def log():
     conn.close ()
     return(render_template("log.html",r=r))
 
+@app.route("/deleteLog",methods=["GET","POST"])
+def deleteLog():
+    conn = pysqlite3.connect('user.db')
+    c = conn.cursor()
+    c.execute("DELETE FROM user")
+    conn.commit()
+    c.close()
+    conn.close()
+    return(render_template("deleteLog.html"))
+
 if __name__ == "__main__":
         app.run()

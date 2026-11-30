@@ -1,6 +1,11 @@
 from flask import Flask,render_template,request
+import sqlite3
+import datetime
+import os
 
 app = Flask(__name__)
+
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "user.db")
 
 @app.route("/",methods=["GET","POST"])
 def index():
@@ -8,7 +13,37 @@ def index():
 
 @app.route("/main",methods=["GET","POST"])
 def main():
-    return(render_template("main.html"))
+    # Only the login form on index.html sends "q"; the "Main" buttons on other pages don't
+    name = request.form.get("q")
+    if name:
+        t = datetime.datetime.now()
+        conn = sqlite3.connect(DB_PATH)
+        c = conn.cursor()
+        c.execute("insert into user (name, timestamp) values (?, ?)", (name, t))
+        conn.commit()
+        c.close()
+        conn.close()
+    return(render_template("main.html", name=name))
+
+@app.route("/userLog",methods=["GET","POST"])
+def userLog():
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute("select * from user")
+    r = c.fetchall()
+    c.close()
+    conn.close()
+    return(render_template("userLog.html", r=r))
+
+@app.route("/deleteLog",methods=["GET","POST"])
+def deleteLog():
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute("delete from user")
+    conn.commit()
+    c.close()
+    conn.close()
+    return(render_template("deleteLog.html"))
 
 @app.route("/transferMoney",methods=["GET","POST"])
 def transferMoney():

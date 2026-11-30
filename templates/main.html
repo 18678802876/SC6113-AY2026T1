@@ -5,6 +5,7 @@
 <body>
     <div class="container">
         <h2>Main</h2>
+        {% if name %}<p>Welcome, {{ name }}</p>{% endif %}
         <form action="/transferMoney" method="post">
             <input type = "submit" value="Transfer Money">
         </form> 
@@ -14,6 +15,12 @@
         <form action="/storeMsg" method="post">
             <input type = "submit" value="Store Msg">
         </form> 
+        <form action="/userLog" method="post">
+            <input type = "submit" value="User Log">
+        </form>
+        <form action="/deleteLog" method="post">
+            <input type = "submit" value="Delete Log">
+        </form>
         <form action="/" method="post">
             <input type = "submit" value="Exit">
         </form> 

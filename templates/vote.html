@@ -1,0 +1,113 @@
+<head>
+    <meta name = "viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{url_for('static',filename='styles.css')}}">
+</head>
+<body>
+    <div class="container">
+        <h2>Vote</h2>
+
+        <button class="btn" onclick="voteYes()">Vote Yes</button>
+        <button class="btn" onclick="voteNo()">Vote No</button>
+        <button class="btn" onclick="viewResult()">View Result</button>
+
+        <form action="/main" method="post">
+            <input type = "submit" value="Main">
+        </form>
+        <p id="status"></p>
+        <p id="view_yes"></p>
+        <p id="view_no"></p>
+
+        <script src="https://cdn.jsdelivr.net/npm/web3@1.5.2/dist/web3.min.js"></script>
+        <script>
+            // simpleVote deployed on Sepolia
+            const contractAddress = "0xA7993C82667E5Ea80d0153BD24B0895cE9dECc36";
+            const contractABI = [
+            {
+                "inputs": [],
+                "name": "voteYes",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [],
+                "name": "voteNo",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [],
+                "name": "result",
+                "outputs": [
+                    {
+                        "internalType": "uint256",
+                        "name": "",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "",
+                        "type": "uint256"
+                    }
+                ],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [],
+                "name": "yes",
+                "outputs": [
+                    {
+                        "internalType": "uint256",
+                        "name": "",
+                        "type": "uint256"
+                    }
+                ],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [],
+                "name": "no",
+                "outputs": [
+                    {
+                        "internalType": "uint256",
+                        "name": "",
+                        "type": "uint256"
+                    }
+                ],
+                "stateMutability": "view",
+                "type": "function"
+            }
+        ];
+
+        const web3 = new Web3(Web3.givenProvider);
+        const contract = new web3.eth.Contract(contractABI,contractAddress);
+
+        async function voteYes(){
+            const accounts = await web3.eth.requestAccounts();
+            document.getElementById("status").innerText = "Submitting Yes vote...";
+            await contract.methods.voteYes().send({from:accounts[0]});
+            document.getElementById("status").innerText = "Yes vote recorded";
+            viewResult();
+        }
+
+        async function voteNo(){
+            const accounts = await web3.eth.requestAccounts();
+            document.getElementById("status").innerText = "Submitting No vote...";
+            await contract.methods.voteNo().send({from:accounts[0]});
+            document.getElementById("status").innerText = "No vote recorded";
+            viewResult();
+        }
+
+        async function viewResult(){
+            // result() returns (no, yes) -- note the order
+            const result = await contract.methods.result().call();
+
+            document.getElementById("view_yes").innerText = "Yes: " + result[1];
+            document.getElementById("view_no").innerText = "No: " + result[0];
+        }
+        </script>
+    </div>
+</body>

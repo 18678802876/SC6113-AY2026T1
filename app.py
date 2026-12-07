@@ -55,5 +55,9 @@ def deleteLog():
     conn.close()
     return(render_template("deleteLog.html"))
 
+@app.route("/vote",methods=["GET","POST"])
+def vote():
+    return(render_template("vote.html"))
+
 if __name__ == "__main__":
         app.run()
